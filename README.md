@@ -55,7 +55,7 @@ C 程式以 inline assembly 呼叫,例如 `.insn r 0x0b, 1, 0, rd, rs1, rs2`,不
 
 套件:`build-essential gcc-riscv64-linux-gnu gcc-riscv64-unknown-elf iverilog yosys valgrind device-tree-compiler libboost-regex-dev libboost-system-dev ninja-build libglib2.0-dev python3-venv`
 
-**1. 準備 DIGCAM。** 課本的原始碼標示 All Rights Reserved,所以這裡只放修改的 patch。請先取得課程提供的 DIGCAM,再執行(細節見 [1_digcam/README.md](1_digcam/README.md)):
+**1. 準備 DIGCAM。** 課本的原始碼標示 All Rights Reserved,所以這裡只放修改的 patch。含 DIGCAM 的完整原始碼在作業繳交的壓縮檔 `DIGCAM_ISA_source.zip`。請先取得課程提供的 DIGCAM,再執行(細節見 [1_digcam/README.md](1_digcam/README.md)):
 
 ```sh
 1_digcam/prepare.sh <DIGCAM/SYSLEVEL 資料夾> <標準答案 uat_out.txt>
