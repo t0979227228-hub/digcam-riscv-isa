@@ -46,14 +46,16 @@ C 程式以 inline assembly 呼叫,例如 `.insn r 0x0b, 1, 0, rd, rs1, rs2`,不
 | [`2_spike/`](2_spike) | Spike 的 patch、指令測試、DCT 指令數統計 |
 | [`3_qemu/`](3_qemu) | QEMU 的 patch 與測試腳本 |
 | [`4_picorv32_sim/`](4_picorv32_sim) | `dot2` 的 RTL(`pcpi_dot2.v`)與 Icarus Verilog 模擬 |
-| [`5_tcore_fpga/`](5_tcore_fpga) | T-Core 的 Quartus 18.1 專案、韌體與已編譯的 `.sof` |
+| [`5_tcore_fpga/`](5_tcore_fpga) | T-Core 的 Quartus 18.1 專案、韌體與已編譯的 `.sof`,`history/` 是較早的上板版本 |
 | [`results/`](results) | 各項目的截圖、照片與紀錄 |
 
 ## 重現步驟(Ubuntu)
 
-套件:`build-essential gcc-riscv64-linux-gnu gcc-riscv64-unknown-elf iverilog device-tree-compiler libboost-regex-dev libboost-system-dev ninja-build libglib2.0-dev python3-venv`
+測試環境:作者的 WSL2 Ubuntu(GCC 14.2 的 `riscv64-unknown-elf`)與 Ubuntu 24.04(GCC 13)。FPGA 使用 Quartus Prime Lite 18.1。
 
-**1. 準備 DIGCAM。** 課本的原始碼標示 All Rights Reserved,所以這裡只放修改的 patch。請先取得課程提供的 DIGCAM,再執行:
+套件:`build-essential gcc-riscv64-linux-gnu gcc-riscv64-unknown-elf iverilog yosys valgrind device-tree-compiler libboost-regex-dev libboost-system-dev ninja-build libglib2.0-dev python3-venv`
+
+**1. 準備 DIGCAM。** 課本的原始碼標示 All Rights Reserved,所以這裡只放修改的 patch。請先取得課程提供的 DIGCAM,再執行(細節見 [1_digcam/README.md](1_digcam/README.md)):
 
 ```sh
 1_digcam/prepare.sh <DIGCAM/SYSLEVEL 資料夾> <標準答案 uat_out.txt>
@@ -61,7 +63,7 @@ C 程式以 inline assembly 呼叫,例如 `.insn r 0x0b, 1, 0, rd, rs1, rs2`,不
 1_digcam/build_riscv.sh    # 編譯 RISC-V 版本
 ```
 
-**2. Spike**(pk 使用 riscv-pk commit `63ec556e258fcf8de2b6ad2a2d9d5550f646f536`)
+**2. Spike 與 pk**
 
 ```sh
 git clone https://github.com/riscv-software-src/riscv-isa-sim && cd riscv-isa-sim
@@ -71,6 +73,8 @@ git apply <本 repo>/2_spike/spike_mac_dot4.patch
 mkdir build && cd build && ../configure && make -j4
 
 # riscv-pk
+git clone https://github.com/riscv-software-src/riscv-pk && cd riscv-pk
+git checkout 63ec556e258fcf8de2b6ad2a2d9d5550f646f536
 mkdir build && cd build
 ../configure --host=riscv64-linux-gnu --with-arch=rv64gc --with-abi=lp64d && make
 
@@ -89,11 +93,13 @@ mkdir build && cd build
 3_qemu/run_qemu.sh <qemu-riscv64>
 ```
 
-**4. RTL 模擬:** `4_picorv32_sim/run_sim.sh`
+**4. RTL 模擬:** `4_picorv32_sim/run_sim.sh`(核心加 `dot2`)與 `5_tcore_fpga/sim/run_sim.sh`(整個 T-Core 設計)
 
 **5. 上板:** 在 Windows 執行 `5_tcore_fpga/run_all.bat`,細節見 [5_tcore_fpga/README.md](5_tcore_fpga/README.md)。
 
 指令數和週期數會隨編譯器版本略有不同。
+
+不需要 DIGCAM 就能執行的部分:RTL 模擬、T-Core 專案、`mac` 與 `dot4` 的單一指令測試。
 
 ## 來源與授權
 

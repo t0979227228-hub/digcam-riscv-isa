@@ -1,0 +1,51 @@
+=== pcpi_dot2 ===
+
+   Number of wires:                 32
+   Number of wire bits:            405
+   Number of public wires:          15
+   Number of public wire bits:     230
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                147
+     BUFG                            1
+     DSP48E1                         2
+     FDRE                            1
+     IBUF                           99
+     LUT2                            1
+     LUT4                            2
+     LUT6                            3
+     MUXF7                           2
+     MUXF8                           1
+     OBUF                           35
+
+   Estimated number of LCs:          5
+
+2.50. Executing CHECK pass (checking for obvious problems).
+Checking module pcpi_dot2...
+Found and reported 0 problems.
+
+3. Printing statistics.
+
+=== pcpi_dot2 ===
+
+   Number of wires:                 32
+   Number of wire bits:            405
+   Number of public wires:          15
+   Number of public wire bits:     230
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                147
+     BUFG                            1
+     DSP48E1                         2
+     FDRE                            1
+     IBUF                           99
+     LUT2                            1
+     LUT4                            2
+     LUT6                            3
+     MUXF7                           2
+     MUXF8                           1
+     OBUF                           35
+
+End of script. Logfile hash: cbf6fd6d7e, CPU: user 2.16s system 0.05s, MEM: 133.09 MB peak

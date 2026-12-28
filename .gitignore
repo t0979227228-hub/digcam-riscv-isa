@@ -1,6 +1,6 @@
 1_digcam/work/
 1_digcam/build/
-*.out
+sim.out
 4_picorv32_sim/fw.elf
 4_picorv32_sim/fw.bin
 5_tcore_fpga/db/
