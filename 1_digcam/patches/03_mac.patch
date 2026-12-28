@@ -1,0 +1,40 @@
+--- a/codec.c
++++ b/codec.c
+@@ -48,18 +48,37 @@
+          + p[4]*Y(4,v) + p[5]*Y(5,v) + p[6]*Y(6,v) + p[7]*Y(7,v);
+ }
+ 
++#ifdef USE_MAC
++static inline long long MAC(long long acc, long long a, long long b) {
++    asm volatile(".insn r 0x0b, 0, 0, %0, %1, %2" : "+r"(acc) : "r"(a), "r"(b));
++    return acc;
++}
++static long long dot8_int(short *p, int v) {
++    long long acc = 0;
++    acc = MAC(acc, p[0], COS_TABLE[0][v]); acc = MAC(acc, p[1], COS_TABLE[1][v]);
++    acc = MAC(acc, p[2], COS_TABLE[2][v]); acc = MAC(acc, p[3], COS_TABLE[3][v]);
++    acc = MAC(acc, p[4], COS_TABLE[4][v]); acc = MAC(acc, p[5], COS_TABLE[5][v]);
++    acc = MAC(acc, p[6], COS_TABLE[6][v]); acc = MAC(acc, p[7], COS_TABLE[7][v]);
++    return acc;
++}
++#else
+ static long long dot8_int(short *p, int v) {
+     return (long long)p[0]*COS_TABLE[0][v] + (long long)p[1]*COS_TABLE[1][v]
+          + (long long)p[2]*COS_TABLE[2][v] + (long long)p[3]*COS_TABLE[3][v]
+          + (long long)p[4]*COS_TABLE[4][v] + (long long)p[5]*COS_TABLE[5][v]
+          + (long long)p[6]*COS_TABLE[6][v] + (long long)p[7]*COS_TABLE[7][v];
+ }
++#endif
+ 
+ static int F(int u, int v, short img[8][8]) {
+     long long S[8], R = 0;
+     int x;
+     for (x = 0; x < 8; x++) S[x] = dot8_int(img[x], v);
++    #ifdef USE_MAC
++    for (x = 0; x < 8; x++) R = MAC(R, S[x], COS_TABLE[x][u]);
++#else
+     for (x = 0; x < 8; x++) R += S[x] * COS_TABLE[x][u];
++#endif
+     return (short)((double)R / 1073741824.0 * .25 * C(u) * C(v));
+ }
+ 

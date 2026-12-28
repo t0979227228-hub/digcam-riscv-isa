@@ -1,0 +1,36 @@
+--- a/codec.c
++++ b/codec.c
+@@ -48,22 +48,19 @@
+          + p[4]*Y(4,v) + p[5]*Y(5,v) + p[6]*Y(6,v) + p[7]*Y(7,v);
+ }
+ 
++static long long dot8_int(short *p, int v) {
++    return (long long)p[0]*COS_TABLE[0][v] + (long long)p[1]*COS_TABLE[1][v]
++         + (long long)p[2]*COS_TABLE[2][v] + (long long)p[3]*COS_TABLE[3][v]
++         + (long long)p[4]*COS_TABLE[4][v] + (long long)p[5]*COS_TABLE[5][v]
++         + (long long)p[6]*COS_TABLE[6][v] + (long long)p[7]*COS_TABLE[7][v];
++}
++
+ static int F(int u, int v, short img[8][8]) {
+-    
+-    double s[8], r = 0;
++    long long S[8], R = 0;
+     int x;
+-    
+-    for(x=0; x<8; x++) {
+-        
+-        s[x] = dot8_row(img[x], v);
+-    }
+-    
+-    for(x=0; x<8; x++) {
+-        
+-        r += s[x] * Y(x, u);
+-    }
+-    
+-    return (short)(r * .25 * C(u) * C(v));
++    for (x = 0; x < 8; x++) S[x] = dot8_int(img[x], v);
++    for (x = 0; x < 8; x++) R += S[x] * COS_TABLE[x][u];
++    return (short)((double)R / 1073741824.0 * .25 * C(u) * C(v));
+ }
+ 
+ /*--------------------------------------------------------------------------*/

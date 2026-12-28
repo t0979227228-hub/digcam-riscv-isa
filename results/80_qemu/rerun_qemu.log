@@ -1,0 +1,21 @@
+# Rerun of this archive in a cloud Linux container on 2026-12-22 (not the author's PC).
+$ /usr/bin/qemu-riscv64 --version | head -1
+qemu-riscv64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+
+# unmodified QEMU: the custom instruction is illegal
+$ /usr/bin/qemu-riscv64 -cpu max build/mac_test
+bash: line 1:   653 Illegal instruction     /usr/bin/qemu-riscv64 -cpu max build/mac_test
+exit=132
+
+# patched QEMU
+qemu-riscv64 version 11.2.50 (v11.2.0-227-g7126e448b1-dirty)
+$ ../3_qemu/run_qemu.sh qemu-riscv64
+acc=52
+acc=71
+OK base
+OK mac
+OK dot4
+ 16384 build/qemu_base.txt
+ 16384 build/qemu_dot4.txt
+ 16384 build/qemu_mac.txt
+ 49152 total

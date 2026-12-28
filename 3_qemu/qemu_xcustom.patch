@@ -1,0 +1,106 @@
+diff --git a/target/riscv/cpu_cfg.h b/target/riscv/cpu_cfg.h
+index d6db1cf..77f9c00 100644
+--- a/target/riscv/cpu_cfg.h
++++ b/target/riscv/cpu_cfg.h
+@@ -36,6 +36,11 @@ static inline bool always_true_p(const RISCVCPUConfig *cfg __attribute__((__unus
+     return true;
+ }
+ 
++static inline bool has_xcustom_p(const RISCVCPUConfig *cfg)
++{
++    return true;
++}
++
+ static inline bool has_xmips_p(const RISCVCPUConfig *cfg)
+ {
+     return cfg->ext_xmipscbop || cfg->ext_xmipscmov || cfg->ext_xmipslsp;
+diff --git a/target/riscv/meson.build b/target/riscv/meson.build
+index da1df1e..57cffff 100644
+--- a/target/riscv/meson.build
++++ b/target/riscv/meson.build
+@@ -4,6 +4,7 @@ gen = [
+   decodetree.process('insn32.decode', extra_args: '--static-decode=decode_insn32'),
+   decodetree.process('xthead.decode', extra_args: '--static-decode=decode_xthead'),
+   decodetree.process('XVentanaCondOps.decode', extra_args: '--static-decode=decode_XVentanaCodeOps'),
++  decodetree.process('xcustom.decode', extra_args: '--static-decode=decode_xcustom'),
+   decodetree.process('xmips.decode', extra_args: '--static-decode=decode_xmips'),
+   decodetree.process('xlrbr.decode', extra_args: '--static-decode=decode_xlrbr'),
+   decodetree.process('xsf.decode', extra_args: '--static-decode=decode_xsf'),
+diff --git a/target/riscv/tcg/insn_trans/trans_xcustom.c.inc b/target/riscv/tcg/insn_trans/trans_xcustom.c.inc
+new file mode 100644
+index 0000000..d25188d
+--- /dev/null
++++ b/target/riscv/tcg/insn_trans/trans_xcustom.c.inc
+@@ -0,0 +1,32 @@
++/* custom-0: mac rd += rs1*rs2 ; dot4 rd += sum of 4 int16 products */
++static bool trans_mac(DisasContext *ctx, arg_xc *a)
++{
++    TCGv acc = get_gpr(ctx, a->rd, EXT_NONE);
++    TCGv s1 = get_gpr(ctx, a->rs1, EXT_NONE);
++    TCGv s2 = get_gpr(ctx, a->rs2, EXT_NONE);
++    TCGv t = tcg_temp_new();
++    tcg_gen_mul_tl(t, s1, s2);
++    tcg_gen_add_tl(t, t, acc);
++    gen_set_gpr(ctx, a->rd, t);
++    return true;
++}
++
++static bool trans_dot4(DisasContext *ctx, arg_xc *a)
++{
++    TCGv acc = get_gpr(ctx, a->rd, EXT_NONE);
++    TCGv s1 = get_gpr(ctx, a->rs1, EXT_NONE);
++    TCGv s2 = get_gpr(ctx, a->rs2, EXT_NONE);
++    TCGv t = tcg_temp_new();
++    TCGv x = tcg_temp_new();
++    TCGv y = tcg_temp_new();
++    int i;
++    tcg_gen_mov_tl(t, acc);
++    for (i = 0; i < 4; i++) {
++        tcg_gen_sextract_tl(x, s1, 16 * i, 16);
++        tcg_gen_sextract_tl(y, s2, 16 * i, 16);
++        tcg_gen_mul_tl(x, x, y);
++        tcg_gen_add_tl(t, t, x);
++    }
++    gen_set_gpr(ctx, a->rd, t);
++    return true;
++}
+diff --git a/target/riscv/tcg/translate.c b/target/riscv/tcg/translate.c
+index 79b0f44..79c0525 100644
+--- a/target/riscv/tcg/translate.c
++++ b/target/riscv/tcg/translate.c
+@@ -1223,11 +1223,13 @@ static uint32_t opcode_at(DisasContextBase *dcbase, target_ulong pc)
+ #include "insn_trans/trans_svinval.c.inc"
+ #include "insn_trans/trans_rvbf16.c.inc"
+ #include "decode-xthead.c.inc"
++#include "decode-xcustom.c.inc"
+ #include "decode-xmips.c.inc"
+ #include "decode-xlrbr.c.inc"
+ #include "decode-xsf.c.inc"
+ #include "insn_trans/trans_xthead.c.inc"
+ #include "insn_trans/trans_xventanacondops.c.inc"
++#include "insn_trans/trans_xcustom.c.inc"
+ #include "insn_trans/trans_xmips.c.inc"
+ #include "insn_trans/trans_xlrbr.c.inc"
+ #include "insn_trans/trans_xsf.c.inc"
+@@ -1247,6 +1249,7 @@ static uint32_t opcode_at(DisasContextBase *dcbase, target_ulong pc)
+ 
+ const RISCVDecoder decoder_table[] = {
+     { always_true_p, decode_insn32 },
++    { has_xcustom_p, decode_xcustom},
+     { has_xmips_p, decode_xmips},
+     { has_xthead_p, decode_xthead},
+     { has_XVentanaCondOps_p, decode_XVentanaCodeOps},
+diff --git a/target/riscv/xcustom.decode b/target/riscv/xcustom.decode
+new file mode 100644
+index 0000000..2af546a
+--- /dev/null
++++ b/target/riscv/xcustom.decode
+@@ -0,0 +1,8 @@
++&xc rd rs1 rs2
++%xc_rs2 20:5
++%xc_rs1 15:5
++%xc_rd  7:5
++@xc ....... ..... ..... ... ..... ....... &xc rs2=%xc_rs2 rs1=%xc_rs1 rd=%xc_rd
++
++mac   0000000 ..... ..... 000 ..... 0001011 @xc
++dot4  0000000 ..... ..... 001 ..... 0001011 @xc

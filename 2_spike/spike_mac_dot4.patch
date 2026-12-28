@@ -1,0 +1,54 @@
+diff --git a/riscv/encoding.h b/riscv/encoding.h
+index 433bfe7d..e3feb88d 100644
+--- a/riscv/encoding.h
++++ b/riscv/encoding.h
+@@ -4497,6 +4497,10 @@
+ #define INSN_FIELD_C_MOP_T 0x700
+ #define INSN_FIELD_RS2_EQ_RS1 0x1f00000
+ #endif
++#define MATCH_MAC 0xb
++#define MASK_MAC 0xfe00707f
++#define MATCH_DOT4 0x100b
++#define MASK_DOT4 0xfe00707f
+ #ifdef DECLARE_INSN
+ DECLARE_INSN(aadd, MATCH_AADD, MASK_AADD)
+ DECLARE_INSN(aaddu, MATCH_AADDU, MASK_AADDU)
+@@ -6143,6 +6147,8 @@ DECLARE_INSN(zip16hp, MATCH_ZIP16HP, MASK_ZIP16HP)
+ DECLARE_INSN(zip16p, MATCH_ZIP16P, MASK_ZIP16P)
+ DECLARE_INSN(zip8hp, MATCH_ZIP8HP, MASK_ZIP8HP)
+ DECLARE_INSN(zip8p, MATCH_ZIP8P, MASK_ZIP8P)
++DECLARE_INSN(mac, MATCH_MAC, MASK_MAC)
++DECLARE_INSN(dot4, MATCH_DOT4, MASK_DOT4)
+ #endif
+ #ifdef DECLARE_CSR
+ DECLARE_CSR(fflags, CSR_FFLAGS)
+diff --git a/riscv/insns/dot4.h b/riscv/insns/dot4.h
+new file mode 100644
+index 00000000..36928992
+--- /dev/null
++++ b/riscv/insns/dot4.h
+@@ -0,0 +1,4 @@
++sreg_t acc = RD;
++for (int i = 0; i < 4; i++)
++  acc += (sreg_t)(int16_t)(RS1 >> (16 * i)) * (sreg_t)(int16_t)(RS2 >> (16 * i));
++WRITE_RD(sext_xlen(acc));
+diff --git a/riscv/insns/mac.h b/riscv/insns/mac.h
+new file mode 100644
+index 00000000..b7091b7b
+--- /dev/null
++++ b/riscv/insns/mac.h
+@@ -0,0 +1 @@
++WRITE_RD(sext_xlen(RD + (sreg_t)RS1 * (sreg_t)RS2));
+diff --git a/riscv/riscv.mk.in b/riscv/riscv.mk.in
+index da6b03c0..15e60796 100644
+--- a/riscv/riscv.mk.in
++++ b/riscv/riscv.mk.in
+@@ -92,6 +92,8 @@ riscv_gen_hdrs = \
+ 
+ 
+ riscv_insn_ext_i = \
++	dot4 \
++	mac \
+ 	add \
+ 	addi \
+ 	addiw \

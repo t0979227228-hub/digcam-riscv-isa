@@ -1,0 +1,10 @@
+1_digcam/work/
+1_digcam/build/
+*.out
+4_picorv32_sim/fw.elf
+4_picorv32_sim/fw.bin
+5_tcore_fpga/db/
+5_tcore_fpga/incremental_db/
+5_tcore_fpga/output_files/*
+!5_tcore_fpga/output_files/T_CORE_dot2.sof
+5_tcore_fpga/result.txt

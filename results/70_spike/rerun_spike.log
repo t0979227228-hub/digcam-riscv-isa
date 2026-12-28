@@ -1,0 +1,20 @@
+# Rerun of this archive in a cloud Linux container on 2026-12-22 (not the author's PC).
+$ riscv64-linux-gnu-gcc --version | head -1
+riscv64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+
+$ riscv64-linux-gnu-objdump -d build/mac_test | grep -m1 -B2 -A2 "\.insn\|0x.*b$"
+   105ba:	fe843683          	ld	a3,-24(s0)
+   105be:	fd843783          	ld	a5,-40(s0)
+   105c2:	00d7078b          	.insn	4, 0x00d7078b
+   105c6:	fcf43c23          	sd	a5,-40(s0)
+   105ca:	fd843583          	ld	a1,-40(s0)
+
+$ ../2_spike/run_spike.sh spike pk
+acc=52
+acc=71
+OK base
+build/digcam_base DCT_INSTR = 2506368 {'CodecDoFdct': 2506368}
+OK mac
+build/digcam_mac DCT_INSTR = 2003328 {'CodecDoFdct': 2003328}
+OK dot4
+build/digcam_dot4 DCT_INSTR = 1462888 {'CodecDoFdct': 1462888}

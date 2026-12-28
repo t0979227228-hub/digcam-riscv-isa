@@ -1,0 +1,31 @@
+--- a/codec.c
++++ b/codec.c
+@@ -43,6 +43,11 @@
+ 
+ /*--------------------------------------------------------------------------*/
+ 
++static double dot8_row(short *p, int v) {
++    return p[0]*Y(0,v) + p[1]*Y(1,v) + p[2]*Y(2,v) + p[3]*Y(3,v)
++         + p[4]*Y(4,v) + p[5]*Y(5,v) + p[6]*Y(6,v) + p[7]*Y(7,v);
++}
++
+ static int F(int u, int v, short img[8][8]) {
+     
+     double s[8], r = 0;
+@@ -50,15 +55,7 @@
+     
+     for(x=0; x<8; x++) {
+         
+-        s[x] = 
+-            img[x][0] * Y(0, v) +
+-            img[x][1] * Y(1, v) +
+-            img[x][2] * Y(2, v) +
+-            img[x][3] * Y(3, v) +
+-            img[x][4] * Y(4, v) +
+-            img[x][5] * Y(5, v) +
+-            img[x][6] * Y(6, v) +
+-            img[x][7] * Y(7, v);
++        s[x] = dot8_row(img[x], v);
+     }
+     
+     for(x=0; x<8; x++) {

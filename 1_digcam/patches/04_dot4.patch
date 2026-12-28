@@ -1,0 +1,67 @@
+--- a/codec.c
++++ b/codec.c
+@@ -48,11 +48,54 @@
+          + p[4]*Y(4,v) + p[5]*Y(5,v) + p[6]*Y(6,v) + p[7]*Y(7,v);
+ }
+ 
+-#ifdef USE_MAC
++#include <string.h>
++#include <stdint.h>
++#if defined(USE_MAC) || defined(USE_DOT4)
+ static inline long long MAC(long long acc, long long a, long long b) {
+     asm volatile(".insn r 0x0b, 0, 0, %0, %1, %2" : "+r"(acc) : "r"(a), "r"(b));
+     return acc;
+ }
++#endif
++#ifdef USE_DOT4
++static inline long long DOT4(long long acc, uint64_t a, uint64_t b) {
++    asm volatile(".insn r 0x0b, 1, 0, %0, %1, %2" : "+r"(acc) : "r"(a), "r"(b));
++    return acc;
++}
++static uint64_t CP[8][2];
++static int cp_ok[8], cp_init;
++static void cp_build(void) {
++    int v, h, i;
++    for (v = 0; v < 8; v++) {
++        cp_ok[v] = 1;
++        for (h = 0; h < 2; h++) {
++            uint64_t w = 0;
++            for (i = 0; i < 4; i++) {
++                long long c = COS_TABLE[h*4+i][v];
++                if (c < -32768 || c > 32767) cp_ok[v] = 0;
++                w |= (uint64_t)(uint16_t)c << (16*i);
++            }
++            CP[v][h] = w;
++        }
++    }
++    cp_init = 1;
++}
++static long long dot8_int(short *p, int v) {
++    long long acc = 0;
++    uint64_t a0, a1;
++    if (!cp_init) cp_build();
++    if (cp_ok[v]) {
++        memcpy(&a0, p, 8); memcpy(&a1, p + 4, 8);
++        acc = DOT4(acc, a0, CP[v][0]);
++        acc = DOT4(acc, a1, CP[v][1]);
++        return acc;
++    }
++    acc = MAC(acc, p[0], COS_TABLE[0][v]); acc = MAC(acc, p[1], COS_TABLE[1][v]);
++    acc = MAC(acc, p[2], COS_TABLE[2][v]); acc = MAC(acc, p[3], COS_TABLE[3][v]);
++    acc = MAC(acc, p[4], COS_TABLE[4][v]); acc = MAC(acc, p[5], COS_TABLE[5][v]);
++    acc = MAC(acc, p[6], COS_TABLE[6][v]); acc = MAC(acc, p[7], COS_TABLE[7][v]);
++    return acc;
++}
++#elif defined(USE_MAC)
+ static long long dot8_int(short *p, int v) {
+     long long acc = 0;
+     acc = MAC(acc, p[0], COS_TABLE[0][v]); acc = MAC(acc, p[1], COS_TABLE[1][v]);
+@@ -74,7 +117,7 @@
+     long long S[8], R = 0;
+     int x;
+     for (x = 0; x < 8; x++) S[x] = dot8_int(img[x], v);
+-    #ifdef USE_MAC
++    #if defined(USE_MAC) || defined(USE_DOT4)
+     for (x = 0; x < 8; x++) R = MAC(R, S[x], COS_TABLE[x][u]);
+ #else
+     for (x = 0; x < 8; x++) R += S[x] * COS_TABLE[x][u];

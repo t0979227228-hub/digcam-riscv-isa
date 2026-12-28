@@ -1,0 +1,7 @@
+# Rerun of this archive in a cloud Linux container on 2026-12-22 (not the author's PC).
+WARNING: tb.v:24: $readmemh(fw.hex): Not enough words in the file for the requested range [0:32767].
+dot2 test: 28 -28
+dot8 plain=-720 hw=-720
+cycles for 100 dot8: plain=22217 hw=12217 PASS
+[sim] finished after 98079 cycles
+tb.v:43: $finish called at 980795000 (1ps)
